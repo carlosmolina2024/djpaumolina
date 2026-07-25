@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pau Molina - DJ Oficial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #030305;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.05s ease;
+        }
+
+        #visualizer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Botón de Contacto Directo WhatsApp */
+        .whatsapp-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            z-index: 12;
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 30px rgba(37, 211, 102, 0.8);
+        }
+
+        .brand-container {
+            position: relative;
+            width: 580px;
+            height: 580px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .logo {
+            width: 330px;
+            height: 330px;
+            object-fit: contain;
+            z-index: 6;
+            filter: drop-shadow(0 0 35px rgba(255, 0, 127, 0.8));
+            transition: transform 0.03s ease-out;
+        }
+
+        .rotating-text {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: rotateText 18s linear infinite;
+            fill: #ffffff;
+            font-weight: bold;
+            letter-spacing: 2px;
+            font-size: 17px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(255, 0, 127, 1), 0 0 30px rgba(0, 240, 255, 0.8);
+        }
+
+        @keyframes rotateText {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* PANEL DE CONTROLES Y REPRODUCTOR */
+        .controls-container {
+            position: absolute;
+            bottom: 25px;
+            z-index: 10;
+            background: rgba(10, 10, 18, 0.88);
+            padding: 18px 24px;
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 0, 127, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8), 0 0 25px rgba(255, 0, 127, 0.4);
+            width: 92%;
+            max-width: 680px;
+            transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
+        }
+
+        .controls-container.hidden {
+            opacity: 0;
+            transform: translateY(30px);
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Selector de Modos Visuales */
+        .mode-selector {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            justify-content: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-mode {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ccc;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-mode:hover, .btn-mode.active {
+            background: #ff007f;
+            border-color: #ff007f;
+            color: white;
+            box-shadow: 0 0 12px #ff007f;
+        }
+
+        /* Desplegable Select de Canciones desde Sheet */
+        .song-select-wrapper {
+            width: 100%;
+        }
+
+        .song-select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 0, 127, 0.5);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .song-select option {
+            background: #0a0a12;
+            color: #fff;
+        }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .seek-bar {
+            flex: 1;
+            height: 5px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .seek-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #ff007f;
+            cursor: pointer;
+            box-shadow: 0 0 10px #ff007f;
+        }
+
+        .buttons-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 0, 127, 0.6);
+            color: white;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .btn-action:hover, .btn-action.active-mic {
+            background: #ff007f;
+            box-shadow: 0 0 12px #ff007f;
+            border-color: #ff007f;
+        }
+
+        .volume-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-bar {
+            width: 75px;
+            height: 5px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .btn-toggle-controls {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            z-index: 12;
+            background: rgba(10, 10, 18, 0.9);
+            border: 2px solid #ff007f;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.6);
+            transition: all 0.3s ease;
+        }
+
+        .btn-toggle-controls:hover {
+            transform: scale(1.1);
+            background: #ff007f;
+            box-shadow: 0 0 25px #ff007f;
+        }
+
+        .btn-toggle-controls svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BOTÓN WHATSAPP -->
+    <a href="https://wa.me/5493804556699?text=Hola%20Pau%20Molina,%20quiero%20consultar%20por%20un%20evento" target="_blank" class="whatsapp-btn">
+        <span>💬 WhatsApp</span>
+    </a>
+
+    <canvas id="visualizer"></canvas>
+
+    <div class="brand-container">
+        <svg class="rotating-text" viewBox="0 0 600 600">
+            <defs>
+                <path id="circlePath" d="M 300, 300 m -230, 0 a 230,230 0 1,1 460,0 a 230,230 0 1,1 -460,0" />
+            </defs>
+            <text>
+                <textPath href="#circlePath" startOffset="0%">
+                    Pau Molina • DJ | Transformando cada evento en una experiencia inolvidable. • 
+                </textPath>
+            </text>
+        </svg>
+
+        <img src="https://i.postimg.cc/cLy1xV5W/LOGOPAULAPNG1.png" alt="Pau Molina Logo" class="logo" id="logoImg">
+    </div>
+
+    <!-- PANEL DE CONTROLES -->
+    <div class="controls-container" id="controlsPanel">
+        <div class="mode-selector">
+            <button class="btn-mode active" data-mode="bars">📊 Bar Equalizer</button>
+            <button class="btn-mode" data-mode="tunnel">🌌 Cyber Tunnel</button>
+            <button class="btn-mode" data-mode="particles">💥 Particle Blast</button>
+            <button class="btn-mode" data-mode="matrix">⚡ Neon Matrix</button>
+        </div>
+
+        <!-- SELECTOR DE CANCIONES (Google Sheet) -->
+        <div class="song-select-wrapper">
+            <select id="songSelect" class="song-select">
+                <option value="">Cargando lista de canciones...</option>
+            </select>
+        </div>
+
+        <div class="progress-row">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="seekBar" class="seek-bar" value="0" min="0" max="100">
+            <span id="durationTime">0:00</span>
+        </div>
+
+        <div class="buttons-row">
+            <button class="btn-action" id="btnPlayPause">▶ Play</button>
+            <button class="btn-action" id="btnMic">🎙️ Mic en Vivo</button>
+
+            <div class="volume-group">
+                <button class="btn-action" id="btnMute" style="padding: 7px;">🔊</button>
+                <input type="range" id="volumeBar" class="volume-bar" value="100" min="0" max="100">
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-toggle-controls" id="btnToggleControls" title="Mostrar/Ocultar controles">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+        </svg>
+    </button>
+
+    <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+    <script>
+        // CONFIGURACIÓN DE SHEET
+        // Reemplaza esta variable con el ID de tu Google Sheet
+        const SHEET_ID = '1wry_pvZeWwTjm_bskArubHDwRpDDLSvlHddCkzQV1gQ'; 
+        const SHEET_NAME = 'CANCIONES';
+
+        const audioPlayer = document.getElementById('audioPlayer');
+        const canvas = document.getElementById('visualizer');
+        const ctx = canvas.getContext('2d');
+        const logoImg = document.getElementById('logoImg');
+
+        const controlsPanel = document.getElementById('controlsPanel');
+        const btnToggleControls = document.getElementById('btnToggleControls');
+        const btnPlayPause = document.getElementById('btnPlayPause');
+        const btnMic = document.getElementById('btnMic');
+        const btnMute = document.getElementById('btnMute');
+        const seekBar = document.getElementById('seekBar');
+        const volumeBar = document.getElementById('volumeBar');
+        const currentTimeLabel = document.getElementById('currentTime');
+        const durationTimeLabel = document.getElementById('durationTime');
+        const songSelect = document.getElementById('songSelect');
+        const modeButtons = document.querySelectorAll('.btn-mode');
+
+        let audioCtx, analyser, fileSource, micStream, micSource;
+        let isUsingMic = false, autoHideTimer, currentMode = 'bars';
+
+        // 1. CARGAR CANCIONES DESDE GOOGLE SHEET
+   // Reemplaza esta URL por la URL /exec de tu Apps Script
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwLC8XqYaZ8epqF6WZnLiZMcd_pPo5LbZm-0r-BIxFr6fpfmaZ70ESiZawSzz_HwxdUJQ/exec';
+
+async function fetchSongsFromSheet() {
+    try {
+        const response = await fetch(APPS_SCRIPT_URL);
+        const canciones = await response.json();
+        
+        songSelect.innerHTML = '<option value="">-- Selecciona una canción --</option>';
+
+        if (canciones.error) {
+            console.error(canciones.error);
+            songSelect.innerHTML = `<option value="">Error: ${canciones.error}</option>`;
+            return;
+        }
+
+        canciones.forEach((cancion) => {
+            const option = document.createElement('option');
+            option.value = cancion.url;
+            option.textContent = `${cancion.orden ? cancion.orden + ' - ' : ''}${cancion.nombre}`;
+            songSelect.appendChild(option);
+        });
+    } catch (error) {
+        console.error("Error leyendo la lista de canciones:", error);
+        songSelect.innerHTML = '<option value="">Error al cargar canciones</option>';
+    }
+}
+
+        // 2. MOTOR Y EFECTOS AUDIO
+        const numBars = 64;
+        const peakHold = new Array(numBars).fill(0);
+        const tunnelRings = Array.from({length: 22}, (_, i) => ({ z: i * (1000 / 22) }));
+        const particles = Array.from({length: 120}, () => ({
+            angle: Math.random() * Math.PI * 2,
+            dist: Math.random() * 200 + 150,
+            speed: Math.random() * 3 + 1,
+            size: Math.random() * 4 + 2,
+            hue: Math.random() * 360
+        }));
+        const matrixNodes = Array.from({length: 45}, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: (Math.random() - 0.5) * 1.5,
+            size: Math.random() * 3 + 2
+        }));
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.getAttribute('data-mode');
+                resetAutoHideTimer();
+            });
+        });
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 128;
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function connectFileSource() {
+            if (!fileSource) {
+                fileSource = audioCtx.createMediaElementSource(audioPlayer);
+                fileSource.connect(analyser);
+                analyser.connect(audioCtx.destination);
+            }
+        }
+
+        songSelect.addEventListener('change', (e) => {
+            const url = e.target.value;
+            if (!url) return;
+            stopMic();
+            initAudioContext();
+            connectFileSource();
+
+            audioPlayer.src = url;
+            audioPlayer.play().then(() => btnPlayPause.textContent = "⏸ Pausa");
+            resetAutoHideTimer();
+        });
+
+        btnPlayPause.addEventListener('click', () => {
+            if (!audioPlayer.src) return;
+            stopMic();
+            initAudioContext();
+            connectFileSource();
+
+            if (audioPlayer.paused) {
+                audioPlayer.play().then(() => btnPlayPause.textContent = "⏸ Pausa");
+            } else {
+                audioPlayer.pause();
+                btnPlayPause.textContent = "▶ Play";
+            }
+            resetAutoHideTimer();
+        });
+
+        btnMic.addEventListener('click', async () => {
+            initAudioContext();
+            if (!isUsingMic) {
+                try {
+                    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    if (!audioPlayer.paused) audioPlayer.pause();
+                    btnPlayPause.textContent = "▶ Play";
+
+                    micSource = audioCtx.createMediaStreamSource(micStream);
+                    micSource.connect(analyser);
+                    isUsingMic = true;
+                    btnMic.classList.add('active-mic');
+                } catch (err) {
+                    alert("Permiso de micrófono denegado.");
+                }
+            } else {
+                stopMic();
+            }
+        });
+
+        function stopMic() {
+            if (isUsingMic && micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                if (micSource) micSource.disconnect();
+                isUsingMic = false;
+                btnMic.classList.remove('active-mic');
+            }
+        }
+
+        btnMute.addEventListener('click', () => {
+            audioPlayer.muted = !audioPlayer.muted;
+            btnMute.textContent = audioPlayer.muted ? "🔇" : "🔊";
+        });
+
+        volumeBar.addEventListener('input', (e) => {
+            audioPlayer.volume = e.target.value / 100;
+        });
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            if (!isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
+                seekBar.value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                currentTimeLabel.textContent = formatTime(audioPlayer.currentTime);
+                durationTimeLabel.textContent = formatTime(audioPlayer.duration);
+            }
+        });
+
+        seekBar.addEventListener('input', (e) => {
+            if (!isNaN(audioPlayer.duration)) {
+                audioPlayer.currentTime = (e.target.value / 100) * audioPlayer.duration;
+            }
+        });
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function resetAutoHideTimer() {
+            controlsPanel.classList.remove('hidden');
+            clearTimeout(autoHideTimer);
+            autoHideTimer = setTimeout(() => controlsPanel.classList.add('hidden'), 5000);
+        }
+
+        btnToggleControls.addEventListener('click', () => {
+            if (controlsPanel.classList.contains('hidden')) resetAutoHideTimer();
+            else controlsPanel.classList.add('hidden');
+        });
+
+        // Loop de Renderizado
+        function renderVisualizer() {
+            requestAnimationFrame(renderVisualizer);
+            const bufferLength = analyser ? analyser.frequencyBinCount : 64;
+            const dataArray = new Uint8Array(bufferLength);
+            if (analyser) analyser.getByteFrequencyData(dataArray);
+
+            let bassSum = 0;
+            for (let i = 0; i < 6; i++) bassSum += dataArray[i] || 0;
+            let bassAverage = bassSum / 6;
+
+            let totalSum = 0;
+            for (let i = 0; i < bufferLength; i++) totalSum += dataArray[i];
+            let totalAverage = bufferLength > 0 ? totalSum / bufferLength : 0;
+
+            const bgHue = (totalAverage * 2.5) % 360;
+            document.body.style.backgroundColor = `hsl(${bgHue}, 50%, 3%)`;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (currentMode === 'bars') drawBars(dataArray, bgHue, bassAverage);
+            else if (currentMode === 'tunnel') drawTunnel(dataArray, bgHue, bassAverage);
+            else if (currentMode === 'particles') drawParticles(dataArray, bgHue, bassAverage);
+            else if (currentMode === 'matrix') drawMatrix(dataArray, bgHue, bassAverage);
+
+            logoImg.style.transform = `scale(${1 + (bassAverage / 255) * 0.22})`;
+        }
+
+        // Renderizado de Renderers de Modos
+        function drawBars(dataArray, bgHue, bassAverage) {
+            const barWidth = (canvas.width / numBars);
+            const maxHeight = canvas.height * 0.75;
+            const barGradient = ctx.createLinearGradient(0, canvas.height, 0, canvas.height - maxHeight);
+            barGradient.addColorStop(0, '#00f0ff');
+            barGradient.addColorStop(0.5, '#ff007f');
+            barGradient.addColorStop(1, '#ffea00');
+
+            ctx.globalCompositeOperation = 'screen';
+            for (let i = 0; i < numBars; i++) {
+                const val = dataArray[i] || 0;
+                const h = (val / 255) * maxHeight;
+                const x = i * barWidth;
+
+                ctx.fillStyle = barGradient;
+                ctx.fillRect(x, canvas.height - h, barWidth - 3, h);
+
+                if (h > peakHold[i]) peakHold[i] = h;
+                else { peakHold[i] -= 2.5; if (peakHold[i] < 0) peakHold[i] = 0; }
+
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(x, canvas.height - peakHold[i] - 4, barWidth - 3, 3);
+            }
+            drawCenterGlow(bgHue, bassAverage);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function drawTunnel(dataArray, bgHue, bassAverage) {
+            ctx.globalCompositeOperation = 'screen';
+            const cx = canvas.width / 2, cy = canvas.height / 2;
+            const speed = 8 + (bassAverage / 255) * 35;
+
+            tunnelRings.forEach((ring, idx) => {
+                ring.z -= speed;
+                if (ring.z <= 10) ring.z = 1000;
+                const p = 300 / ring.z;
+                const r = 600 * p + ((dataArray[idx % 32] || 0) / 255) * 80 * p;
+
+                ctx.strokeStyle = `hsla(${(bgHue + idx * 15) % 360}, 100%, 60%, ${1 - ring.z / 1000})`;
+                ctx.lineWidth = Math.max(1, 6 * p);
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+            drawCenterGlow(bgHue, bassAverage);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function drawParticles(dataArray, bgHue, bassAverage) {
+            ctx.globalCompositeOperation = 'screen';
+            const cx = canvas.width / 2, cy = canvas.height / 2;
+
+            particles.forEach((p) => {
+                p.dist += p.speed * (1 + (bassAverage / 255) * 4);
+                if (p.dist > Math.max(canvas.width, canvas.height) / 1.5) p.dist = 180;
+
+                const x = cx + Math.cos(p.angle) * p.dist;
+                const y = cy + Math.sin(p.angle) * p.dist;
+
+                ctx.fillStyle = `hsla(${(p.hue + bgHue) % 360}, 100%, 60%, ${1 - (p.dist / (canvas.width / 1.5))})`;
+                ctx.beginPath();
+                ctx.arc(x, y, p.size * (1 + bassAverage / 255), 0, Math.PI * 2);
+                ctx.fill();
+            });
+            drawCenterGlow(bgHue, bassAverage);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function drawMatrix(dataArray, bgHue, bassAverage) {
+            ctx.globalCompositeOperation = 'screen';
+            matrixNodes.forEach(node => {
+                node.x += node.vx * (1 + (bassAverage / 255) * 3);
+                node.y += node.vy * (1 + (bassAverage / 255) * 3);
+                if (node.x < 0 || node.x > canvas.width) node.vx *= -1;
+                if (node.y < 0 || node.y > canvas.height) node.vy *= -1;
+            });
+
+            for (let i = 0; i < matrixNodes.length; i++) {
+                for (let j = i + 1; j < matrixNodes.length; j++) {
+                    const dx = matrixNodes[i].x - matrixNodes[j].x;
+                    const dy = matrixNodes[i].y - matrixNodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 180) {
+                        ctx.strokeStyle = `hsla(${(bgHue + dist) % 360}, 100%, 60%, ${1 - dist / 180})`;
+                        ctx.beginPath();
+                        ctx.moveTo(matrixNodes[i].x, matrixNodes[i].y);
+                        ctx.lineTo(matrixNodes[j].x, matrixNodes[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            drawCenterGlow(bgHue, bassAverage);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function drawCenterGlow(bgHue, bassAverage) {
+            const cx = canvas.width / 2, cy = canvas.height / 2;
+            const r = 260 + (bassAverage * 1.8);
+            const grad = ctx.createRadialGradient(cx, cy, 30, cx, cy, r);
+            grad.addColorStop(0, `hsla(${bgHue}, 100%, 55%, ${0.35 + (bassAverage/255)*0.35})`);
+            grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Inicializar
+        fetchSongsFromSheet();
+        renderVisualizer();
+    </script>
+</body>
+</html>
